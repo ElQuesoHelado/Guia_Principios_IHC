@@ -1,3 +1,27 @@
+# Seguimiento de mirada · 29/11/2026
+
+Función opcional autorizada para la demostración de IHC, independiente del HTA y
+del almacenamiento del tutor. `js/eye-tracking.js` y `css/eye-tracking.css` añaden
+control, panel y overlay; el modelo solo se carga al activar la cámara. El worker
+local usa WebEyeTrack/BlazeGaze en modo VIDEO con timestamps. No hay adaptación
+por clics, grabación de vídeo ni historial persistente de mirada. `js/gaze-math.js`
+aplica mediana temporal y suavizado con tiempo real a la predicción sin recorte;
+`js/gaze-calibration.js` gestiona 9 puntos + 3 de comprobación y un ajuste afín
+explícito por portátil/navegador, guardado en `lingua-gaze-calibration-v1` (solo
+coeficientes y metadatos técnicos). Se carga sin activar cámara ni repetir rutina;
+no se aplica a otra cámara/resolución/versión. Cancelar o fallar conserva el anterior.
+Por elección del usuario se comparte entre entrevistados; no garantiza precisión
+para otras personas. La cabecera indica cámara activa independientemente de la
+calidad de cada muestra; una pérdida breve no reinicia el filtro, una sostenida
+oculta el marcador y corta el rastro. No volver al Kalman por cuadro ni al recorte
+previo a la calibración. El uso previsto es GitHub Pages HTTPS, sin comandos locales. No añadir entrenamiento con clics ni simular el punto
+con el ratón. Fuente fijada en `vendor/webeyetrack/`, bundles y modelos locales
+en `assets/eye-tracking/`, generador reproducible en `tools/eye-tracking/`.
+Uso y límites: `docs/SEGUIMIENTO_MIRADA.md`. Prueba:
+`python3 tools/test_eye_tracking.py` (requiere localhost y Firefox), seguida de
+las tres pruebas vigentes. Una cámara ficticia de navegador no valida precisión
+humana; comprobar los portátiles 1080p de 14/15,6 pulgadas y webcams 720p reales.
+
 # Estado vigente · 26/11/2026
 
 Word nuevo solicitado: `INFORME_USUARIOS_HTA_V11_INTERFAZ_V2_ORDEN_HTA.docx`, generado por `tools/build_word_v2_orden_hta.py` desde el informe base. Conserva usuarios, 309 nodos y 75 planes íntegros. Reordena la interfaz por tareas 1.1–1.7, luego 2.1–2.6; integra 17 capturas según su primera tarea y añade enlaces internos a pantallas compartidas. No reagrupar las tareas por archivo de imagen, pues eso colocaba 2.5 y 2.6 entre tareas de correo.

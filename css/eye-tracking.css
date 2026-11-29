@@ -1,0 +1,83 @@
+/* C1.2, C2.6, C4.5, C7.5, C8.8: optional controls, explicit state, separate overlay. */
+.gaze-toggle {position:relative;gap:7px;border:1px solid var(--line);border-radius:999px;padding:7px 12px;color:var(--teal);white-space:nowrap}
+.gaze-toggle[aria-expanded="true"],.gaze-toggle[data-session="running"] {background:var(--wash);border-color:#8cbab1}
+.gaze-indicator {width:6px;height:6px;border:1px solid #72837f;border-radius:50%;background:white}
+.gaze-toggle[data-session="running"] .gaze-indicator {background:var(--teal);border-color:var(--teal);box-shadow:0 0 0 3px #0b665d15}
+.gaze-toggle[data-state="loading"] .gaze-indicator {background:#80511d;border-color:#80511d}
+.gaze-panel {position:fixed;top:calc(var(--header-height) + 12px);right:24px;z-index:20;width:366px;max-width:calc(100vw - 24px);max-height:calc(100dvh - var(--header-height) - 28px);overflow:auto;overscroll-behavior:contain;padding:22px;border:1px solid #c8dcd6;border-radius:22px;background:#fff;box-shadow:0 18px 60px #123c3324,0 2px 8px #123c330a}
+.gaze-panel-heading {display:flex;align-items:flex-start;justify-content:space-between;gap:8px;margin-bottom:16px}
+.gaze-panel-heading h2 {font-size:1.15rem;margin:0;letter-spacing:-.035em}
+.gaze-panel-heading .icon-btn {flex-shrink:0;margin:-8px -8px 0 0}
+.gaze-eyebrow {font-size:.6875rem;font-weight:650;text-transform:uppercase;letter-spacing:.12em;color:var(--teal);margin:0 0 5px}
+.gaze-preview {position:relative;height:106px;overflow:hidden;border-radius:14px;border:1px solid #d7e8e2;background:radial-gradient(ellipse at 65% 20%,#daf4eb 0,transparent 65%),linear-gradient(130deg,#f2f8f5,#e9f3f2);margin-bottom:16px}
+.gaze-preview-grid {position:absolute;inset:0;opacity:.45;background-image:linear-gradient(#b6d5cb55 1px,transparent 1px),linear-gradient(90deg,#b6d5cb55 1px,transparent 1px);background-size:22px 22px;mask-image:linear-gradient(180deg,#000,transparent)}
+.gaze-preview-trail {position:absolute;left:24%;top:19px;width:46%;height:47px;border-bottom:3px solid #24988688;border-radius:0 0 65% 30%;transform:rotate(-18deg);mask-image:linear-gradient(90deg,transparent,#000)}
+.gaze-preview-dot {position:absolute;left:67%;top:26px;width:18px;height:18px;border:2px solid white;border-radius:50%;background:#0b665d;box-shadow:0 0 0 5px #38b8a729,0 0 0 11px #38b8a714,0 3px 10px #0b665d24}
+.gaze-preview-caption {position:absolute;bottom:11px;left:0;right:0;text-align:center;font-size:.75rem;color:#476660}
+.gaze-status-row {display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px}
+.gaze-status {display:inline-flex;align-items:center;gap:6px;padding:4px 9px;background:#f0f3f2;border:1px solid #dce4e1;border-radius:7px;font-size:.75rem;font-weight:600;color:#4b605b}
+.gaze-status::before {content:"";width:5px;height:5px;border:1px solid currentColor;border-radius:50%}
+.gaze-panel[data-state="active"] .gaze-status {background:#e9f7ef;color:#0b665d;border-color:#c6e2d5}
+.gaze-panel[data-state="active"] .gaze-status::before {background:currentColor}
+.gaze-mode-label {font-size:.6875rem;color:var(--muted)}
+.gaze-description {font-size:.8125rem;line-height:1.55;color:var(--muted);margin:0 0 15px}
+.gaze-field {display:flex;flex-direction:column;gap:6px;font-size:.75rem;font-weight:550;color:#36534c;margin-bottom:12px;min-width:0}
+.gaze-field select {font:inherit;font-size:.8125rem;color:var(--ink);width:100%;height:39px;padding:0 10px;background:#fafcfb;border:1px solid var(--line);border-radius:8px;text-overflow:ellipsis}
+.gaze-field select:focus-visible,.gaze-switch-row input:focus-visible {outline:3px solid var(--teal);outline-offset:3px}
+.gaze-settings-row {display:grid;grid-template-columns:1fr 1fr;gap:12px;align-items:start}
+.gaze-actual {display:flex;flex-direction:column;gap:13px;padding-top:1px;font-size:.75rem;color:var(--muted)}
+.gaze-actual strong {font-weight:500;color:var(--ink);font-size:.8125rem}
+.gaze-switch-row {display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 0;border-top:1px solid #e8eeeb}
+.gaze-switch-row label {font-size:.8125rem;font-weight:550;cursor:pointer}
+.gaze-switch-row p {margin:2px 0 0;font-size:.6875rem;line-height:1.5;color:var(--muted)}
+.gaze-switch-row input {appearance:none;flex-shrink:0;width:36px;height:22px;border-radius:99px;border:1px solid #9badA7;background:#dce4e1;position:relative;cursor:pointer;margin:0}
+.gaze-switch-row input::before {content:"";position:absolute;width:16px;height:16px;top:2px;left:2px;border-radius:50%;background:white;box-shadow:0 1px 3px #173b3426}
+.gaze-switch-row input:checked {background:var(--teal);border-color:var(--teal)}
+.gaze-switch-row input:checked::before {left:16px}
+.gaze-start {width:100%;margin-top:12px;min-height:44px;border-radius:10px;box-shadow:0 3px 8px #0b665d13}
+.gaze-start span[data-icon] {display:inline-flex}
+.gaze-error {border-left:3px solid #80511d;background:var(--orange-bg);font-size:.8125rem;padding:10px 12px;border-radius:0 8px 8px 0;margin:10px 0 0;line-height:1.5}
+.gaze-footnote {font-size:.6875rem;line-height:1.6;color:var(--muted);margin:12px 0 0}
+.gaze-overlay {position:fixed;inset:0;width:100vw;height:100dvh;pointer-events:none!important;z-index:2147483647;overflow:hidden;contain:strict}
+.gaze-overlay * {pointer-events:none!important}
+#gaze-trail {position:absolute;inset:0}
+.gaze-marker {position:absolute;top:0;left:0;width:24px;height:24px;border:2px solid #0b665d;border-radius:50%;background:#5eead41a;box-shadow:0 0 0 2px white,0 0 0 9px #14b8a619,0 0 22px #14b8a61f,0 2px 8px #102e3429;will-change:transform}
+.gaze-marker span {position:absolute;inset:6px;border-radius:50%;background:#0b665d;box-shadow:0 0 0 1px white}
+.gaze-video {position:fixed;bottom:0;left:0;width:1px;height:1px;opacity:0;pointer-events:none}
+.gaze-calibration-settings {border-top:1px solid #e8eeeb;padding-top:12px}
+.gaze-calibration-settings .gaze-description {margin-bottom:10px}
+.gaze-adjust {font:inherit;font-size:.875rem;padding:10px 14px;min-height:44px;border:1px solid #8cbab1;border-radius:10px;background:#f0f8f5;color:#174c43;cursor:pointer}
+.gaze-adjust:disabled {opacity:.6;cursor:default}
+.gaze-adjust:focus-visible {outline:3px solid var(--teal);outline-offset:3px}
+dialog.gaze-calibration {position:fixed;inset:0;margin:0;max-width:none;max-height:none;width:100vw;height:100dvh;border:0;border-radius:0;padding:0;background:radial-gradient(ellipse at 50% 40%,#f6fbf8,#e9f2ef);overflow:hidden;color:#173d34}
+.gaze-calibration::backdrop {background:#e9f2ef}
+.gaze-calibration-header {position:absolute;top:18px;left:24px;right:24px;display:flex;gap:16px;align-items:flex-start;justify-content:space-between}
+.gaze-calibration-header h2 {font-size:1.125rem;margin:0 0 5px}
+.gaze-calibration-header p {font-size:.875rem;margin:0;max-width:38rem}
+.gaze-calibration-target {position:absolute;width:42px;height:42px;transform:translate(-50%,-50%);border:2px solid #176b5c;border-radius:50%;background:#fff;box-shadow:0 0 0 8px #0b665d12,0 4px 14px #0b665d17}
+.gaze-calibration-target span {position:absolute;inset:15px;border-radius:50%;background:#0b665d}
+.gaze-calibration-footer {position:absolute;bottom:16px;left:20%;right:20%;text-align:center;pointer-events:none}
+.gaze-calibration-footer p {font-size:.875rem;line-height:1.5;margin:6px 0}
+.gaze-calibration-footer progress {width:100%;height:7px;accent-color:#0b665d}
+@media(max-width:650px) {
+  .gaze-calibration-header {left:12px;right:12px;top:12px}
+  .gaze-calibration-header p {max-width:16rem;font-size:.8125rem}
+  .gaze-calibration-footer {left:15%;right:15%;bottom:12px}
+  .gaze-calibration-footer p {font-size:.8125rem}
+}
+@media(max-width:650px) {
+  #gaze-toggle {width:30px;min-width:30px;height:42px;padding:5px;gap:0;border-color:transparent}
+  #gaze-toggle .gaze-toggle-label {display:none}
+  #gaze-toggle .gaze-indicator {position:absolute;right:3px;top:8px}
+  .gaze-panel {right:12px;padding:18px;border-radius:18px}
+}
+@media(max-width:360px) {
+  .header-actions {gap:0}
+  .header-actions .text-btn {padding-left:4px;padding-right:4px}
+  .header-actions [data-action="new"] span:last-child {display:none}
+  .header-actions [data-action="new"] {min-width:32px}
+}
+@media(prefers-reduced-motion:reduce) {
+  .gaze-marker {box-shadow:0 0 0 2px white,0 1px 4px #102e3429}
+  .gaze-preview-trail {display:none}
+}

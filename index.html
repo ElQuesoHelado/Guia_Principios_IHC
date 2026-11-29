@@ -6,6 +6,7 @@
   <meta name="description" content="Lingua IA: un espacio de práctica para comprender, probar y reutilizar expresiones en inglés.">
   <title>Lingua IA · Aprende a tu manera</title>
   <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/eye-tracking.css">
 </head>
 <body>
   <a class="skip-link" href="#chat-input">Ir al mensaje</a>
@@ -16,7 +17,8 @@
     </div>
     <span class="header-caption">Un espacio para aprender inglés</span>
     <div class="header-actions">
-      <button class="text-btn" data-action="new"><span data-icon="plus"></span><span>Nuevo chat</span></button>
+      <button class="text-btn gaze-toggle" id="gaze-toggle" type="button" aria-label="Seguimiento de mirada" aria-controls="gaze-panel" aria-expanded="false" title="Seguimiento de mirada"><span data-icon="eye"></span><span class="gaze-toggle-label">Mirada</span><span class="gaze-indicator" aria-hidden="true"></span></button>
+      <button class="text-btn" data-action="new" aria-label="Nuevo chat" title="Nuevo chat"><span data-icon="plus"></span><span>Nuevo chat</span></button>
       <button class="text-btn" id="notebook-button" data-action="notebook" aria-label="Mi aprendizaje" title="Mi aprendizaje" hidden><span data-icon="book"></span><span>Mi aprendizaje</span></button>
     </div>
   </header>
@@ -68,8 +70,32 @@
   <dialog id="workspace-dialog" aria-labelledby="dialog-title"><div class="dialog-header"><h2 id="dialog-title"></h2><button class="icon-btn" data-action="close-dialog" aria-label="Cerrar panel"><span data-icon="close"></span></button></div><div id="dialog-content"></div></dialog>
   <div id="storage-status" class="storage-status" role="status" hidden></div>
   <div class="sr-only" id="live-region" role="status"></div>
+  <section id="gaze-panel" class="gaze-panel" aria-labelledby="gaze-title" hidden>
+    <div class="gaze-panel-heading"><div><p class="gaze-eyebrow">Observación visual</p><h2 id="gaze-title">Seguimiento de mirada</h2></div><button id="gaze-close" class="icon-btn" type="button" aria-label="Cerrar controles de mirada"><span data-icon="close"></span></button></div>
+    <div class="gaze-preview" aria-hidden="true"><span class="gaze-preview-grid"></span><span class="gaze-preview-trail"></span><span class="gaze-preview-dot"></span><span class="gaze-preview-caption">Vista previa del marcador</span></div>
+    <div class="gaze-status-row"><span id="gaze-status" class="gaze-status" role="status">Desactivado</span><span class="gaze-mode-label">Estimación con webcam</span></div>
+    <p id="gaze-description" class="gaze-description">Activa la cámara para mostrar tu mirada estimada. Las imágenes se procesan en este equipo; no se graba vídeo.</p>
+    <label class="gaze-field" for="gaze-camera">Cámara<select id="gaze-camera"><option value="">Cámara predeterminada</option></select></label>
+    <div class="gaze-settings-row"><label class="gaze-field" for="gaze-resolution">Resolución solicitada<select id="gaze-resolution"><option value="720">720p · inicial</option><option value="1080">1080p</option></select></label><div class="gaze-actual"><span>Resolución recibida</span><strong id="gaze-actual">—</strong></div></div>
+    <div class="gaze-switch-row"><div><label for="gaze-show-point">Mostrar punto</label><p>Posición estimada en la página</p></div><input id="gaze-show-point" type="checkbox" role="switch" checked></div>
+    <div class="gaze-switch-row"><div><label for="gaze-show-trail">Mostrar recorrido</label><p>Rastro suave de los últimos 2 segundos</p></div><input id="gaze-show-trail" type="checkbox" role="switch" checked></div>
+    <div class="gaze-calibration-settings"><p id="gaze-calibration-note" class="gaze-description" role="status"></p><button id="gaze-calibrate" class="gaze-adjust" type="button" disabled>Calibrar este portátil</button><button id="gaze-forget" class="text-btn" type="button" hidden>Eliminar calibración</button><button id="gaze-restore" class="text-btn" type="button" hidden>Deshacer eliminación</button></div>
+    <p id="gaze-error" class="gaze-error" role="alert" hidden></p>
+    <button id="gaze-start" class="primary gaze-start" type="button"><span data-icon="eye"></span><span>Activar seguimiento</span></button>
+    <p class="gaze-footnote">El ajuste se guarda por navegador y cámara. Compartirlo entre personas puede reducir la precisión.</p>
+  </section>
+  <dialog id="gaze-calibration" class="gaze-calibration" aria-labelledby="gaze-calibration-title" aria-describedby="gaze-calibration-help">
+    <div class="gaze-calibration-header"><div><h2 id="gaze-calibration-title">Ajustar la mirada</h2><p id="gaze-calibration-help">Mira el círculo sin mover la cabeza. Cambiará de lugar automáticamente.</p></div><button id="gaze-calibration-cancel" class="gaze-adjust" type="button">Cancelar</button></div>
+    <div id="gaze-calibration-target" class="gaze-calibration-target" aria-hidden="true"><span></span></div>
+    <div class="gaze-calibration-footer"><p id="gaze-calibration-message" role="status"></p><progress id="gaze-calibration-progress" max="12" value="0" aria-label="Progreso de calibración"></progress><p>9 puntos de ajuste y 3 de comprobación. No necesitas hacer clic.</p></div>
+  </dialog>
+  <div id="gaze-overlay" class="gaze-overlay" aria-hidden="true" hidden><canvas id="gaze-trail"></canvas><div id="gaze-marker" class="gaze-marker" hidden><span></span></div></div>
+  <video id="gaze-video" class="gaze-video" muted playsinline aria-hidden="true" tabindex="-1"></video>
   <script src="js/icons.js"></script>
   <script src="js/tutor-data.js"></script>
   <script src="js/tutor.js"></script>
+  <script src="js/gaze-math.js"></script>
+  <script src="js/gaze-calibration.js"></script>
+  <script src="js/eye-tracking.js"></script>
 </body>
 </html>

@@ -12,3 +12,6 @@ Thumbs.db
 .idea/
 
 .~lock*
+
+# Dependencias del generador de seguimiento (los bundles se distribuyen).
+node_modules/

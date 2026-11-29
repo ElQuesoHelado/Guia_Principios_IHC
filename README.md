@@ -8,6 +8,8 @@ Abre `index.html` o ejecuta `python3 -m http.server 8000` desde esta carpeta y v
 
 El inicio es un chat vacío. Las ideas de inicio preparan un mensaje editable y las sugerencias contextuales pueden añadirse, editarse, ignorarse o descartarse. El usuario escribe hipótesis, producciones y explicaciones en el mismo chat. El menú y la etapa actual permanecen visibles al desplazarse. La ruta es opcional y sus etapas se pueden abrir desde ese indicador. El progreso describe actividad, no dominio.
 
+**Seguimiento visual opcional:** el control **Mirada** permite activar la webcam y mostrar un punto de mirada estimada con rastro y una calibración opcional guardada por portátil/navegador. El ajuste se carga al volver a entrar; no se entrena mediante clics. Se procesa localmente con WebEyeTrack/BlazeGaze; no graba vídeo ni modifica las conversaciones. Funciona desde GitHub Pages mediante HTTPS, sin ejecutar nada localmente; localhost es solo una alternativa de desarrollo. [Uso, equipos, límites y comprobación](docs/SEGUIMIENTO_MIRADA.md).
+
 Puedes preguntar por asuntos (`request for`, `question about`), saludos (`Dear`, `Hi`), peticiones (`can`, `could`, sujeto y verbo), razón/finalidad (`because`, `to + verbo`) y cierres (`Best regards`, `Thanks`). También están en **Explorar expresiones del inglés** dentro del chat y en **Explorar ejemplos**. Cada apoyo permite una producción y explicación propias, recuperación sin ejemplos y transferencia de ese mismo recurso. Practicar una expresión conserva aparte el borrador del correo.
 
 - [Guía de demostración y mensajes exactos](guia.md)
