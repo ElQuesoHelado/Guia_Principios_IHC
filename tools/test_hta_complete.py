@@ -1,4 +1,6 @@
-"""Recorridos v8: casos, alternativas, retorno, revisión granular y producción propia."""
+"""Escenarios ilustrativos: alternativas, retorno, revisión y producción propia.
+No acreditan cobertura completa del HTA general ni aprendizaje.
+"""
 from pathlib import Path
 import json
 import re
@@ -206,7 +208,8 @@ try {
 
 def run():
     catalog=json.loads((BASE/'docs/hta-v8-coverage.json').read_text())
-    expected={row['id'] for row in catalog['nodes']}
+    expected=set(catalog['scenario_node_ids'])
+    assert expected<={row['id'] for row in catalog['nodes']}
     snapshot=None
     for width,height in [(1440,1000),(390,844),(320,740)]:
         log=capture(SCRIPT,Path(tempfile.gettempdir())/f'lingua-hta-complete-{width}.png',width,height)

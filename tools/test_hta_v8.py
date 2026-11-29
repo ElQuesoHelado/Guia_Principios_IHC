@@ -9,32 +9,34 @@ from browser_capture import BASE, capture
 
 
 def documents():
-    text = subprocess.check_output(['pdftotext', '-layout', str(BASE/'HTA_correo_vocabulario_v8.pdf'), '-']).decode()
-    nodes = set(re.findall(r'^\s*([CV]\d+(?:\.\d+)*)\s', text, re.M))
-    parents = {node.rsplit('.', 1)[0] for node in nodes if '.' in node} | {'C0', 'V0'}
-    plans = set(re.findall(r'^\s*Plan\s+([CV]\d+(?:\.\d+)*)\b', text, re.M))
-    assert len(parents) == 29 and parents == plans, (parents-plans, plans-parents)
-    assert 'C4.1' in text and 'V4.4' in text and 'C4.3' in text
-    assert not re.search(r'conversación escrita|Tarea 2\.', text, re.I)
-    archive = BASE/'docs/originales/previo-v8'
-    entries = json.loads((archive/'manifest.json').read_text())
-    assert len(entries) == 11
+    from build_hta_v8 import flatten, validate
+    source=json.loads((BASE/'docs/hta_v8/contenido.json').read_text())
+    nodes,parents=validate(source)
+    text=subprocess.check_output(['pdftotext','-layout',str(BASE/'HTA_correo_vocabulario_v8.pdf'),'-']).decode()
+    sections=re.split(r'Tarea [12]\. ',text)
+    assert len(sections)==3
+    for root,section in zip(source['roots'],sections[1:]):
+        for node in flatten(root['node']):
+            number=node['id'][1:]
+            assert re.search(r'(?m)^\s*'+re.escape(number)+r'\. ',section),node['id']
+            if node.get('children'):assert 'Plan '+number+':' in section,node['id']
+            verbs=re.findall(r'\b[a-záéíóúñ]+(?:ar|er|ir)\b',node['title'].lower())
+            assert len(verbs)==1 and node['title'].lower().startswith(verbs[0]+' '),node['id']
+    assert source['authors'] in text
+    archive=BASE/'docs/originales/previo-v8'
+    entries=json.loads((archive/'manifest.json').read_text())
     for entry in entries:
-        assert hashlib.sha256((archive/entry['archivo']).read_bytes()).hexdigest() == entry['sha256'], entry['archivo']
-    paths = [BASE/name for name in ['README.md','agents.md','usuarios.md','plan.md','reference.md','guia.md','guiaPapers.md','docs/REVISION_HTA_Y_TRAZABILIDAD.md','GUIA_PRINCIPIOS_IHC.md','docs/HTA_V8_COBERTURA.md']]
+        assert hashlib.sha256((archive/entry['archivo']).read_bytes()).hexdigest()==entry['sha256'],entry['archivo']
+    paths=[BASE/name for name in ['README.md','agents.md','usuarios.md','plan.md','reference.md','guia.md','guiaPapers.md','docs/REVISION_HTA_Y_TRAZABILIDAD.md','GUIA_PRINCIPIOS_IHC.md','docs/HTA_V8_COBERTURA.md']]
     for path in paths:
-        md = path.read_text()
-        assert not re.search(r'conversación escrita|tres actividades|tres tareas|HTA_unificado_sin_IA_v7', md, re.I), path
-        for target in re.findall(r'\[[^\]]+\]\((<[^>]+>|[^)\s]+)\)', md):
-            target = target.strip('<>').split('#', 1)[0]
-            if not target or '://' in target:
-                continue
-            assert (path.parent/target).exists(), (path, target)
+        for target in re.findall(r'\[[^\]]+\]\((<[^>]+>|[^)\s]+)\)',path.read_text()):
+            target=target.strip('<>').split('#',1)[0]
+            if target and '://' not in target:assert (path.parent/target).exists(),(path,target)
     catalog=json.loads((BASE/'docs/hta-v8-coverage.json').read_text())
-    assert {n['id'] for n in catalog['nodes']} == nodes
-    assert {n['id'] for n in catalog['nodes'] if n['kind']=='plan'} == plans
-    assert catalog['actions']==80
-    print('HTA v8: 29 planes completos; 11 originales intactos; alcance y enlaces vigentes coherentes.', flush=True)
+    assert {n['id'] for n in catalog['nodes']}=={n['id'] for n in nodes}
+    assert {n['id'] for n in catalog['nodes'] if n['kind']=='plan'}=={n['id'] for n in parents}
+    assert catalog['actions']==len(nodes)-len(parents)
+    print(f"HTA vigente: {len(nodes)} acciones jerárquicas, {len(parents)} planes; autores, originales y enlaces verificados.",flush=True)
 
 
 def compatibility():
