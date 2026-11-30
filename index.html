@@ -21,6 +21,17 @@
     </div>
   </header>
   <main id="main" class="home">
+    <aside id="knowledge-map" class="knowledge-map" aria-label="Mapa de la conversación" hidden>
+      <details id="map-panel" open>
+        <summary><span class="map-symbol" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M6 7v10M6 12h8a4 4 0 0 0 4-4V7"/><circle cx="6" cy="4" r="3"/><circle cx="6" cy="20" r="3"/><circle cx="18" cy="4" r="3"/></svg></span><span>Tu mapa de ideas<small id="map-count"></small></span><span class="map-toggle" aria-hidden="true">⌄</span></summary>
+        <div class="map-body">
+          <p class="map-help">Cada paso conecta con el anterior. Vuelve a un nodo para explorar otro camino.</p>
+          <div class="map-legend"><span class="legend-dot"></span> Camino actual <span class="legend-dot other"></span> Otras ramas</div>
+          <nav id="idea-tree" class="idea-tree" aria-label="Pasos y ramas de esta conversación"></nav>
+          <p class="map-footnote">Tus caminos se conservan en este navegador.</p>
+        </div>
+      </details>
+    </aside>
     <section id="welcome" aria-labelledby="welcome-title">
       <div class="welcome-mark" aria-hidden="true">✦</div>
       <p class="eyebrow">A partir de tus propias ideas</p>
@@ -42,6 +53,11 @@
             <p class="small">Los aportes guardados muestran lo que practicaste; no certifican dominio del inglés.</p>
           </div>
         </details>
+      </div>
+      <div class="branch-navigation">
+        <button class="text-btn" id="previous-node" data-action="previous-node">← Paso anterior</button>
+        <span id="current-node-label" class="small"></span>
+        <button class="branch-button" data-action="new-branch"><span aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M6 7v10M6 12h8a4 4 0 0 0 4-4V7"/><circle cx="6" cy="4" r="3"/><circle cx="6" cy="20" r="3"/><circle cx="18" cy="4" r="3"/></svg></span> Abrir otra rama</button>
       </div>
       <div id="recall-banner" class="recall-banner" hidden><strong>Un intento sin modelo</strong><p>El material anterior está oculto. Prueba con tus palabras, a tu ritmo.</p><button class="text-btn" data-action="reveal-support">Consultar el apoyo anterior</button></div>
       <div id="chat-messages" role="log" aria-label="Mensajes de la práctica" aria-live="polite" aria-relevant="additions"></div>

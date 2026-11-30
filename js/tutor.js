@@ -11,6 +11,58 @@
   let chosenTask = null, dismissed = '', promptUndo = null, panel = '', returnFocus = null;
   const input = $('#chat-input');
   function current() { return state.sessions.find(s => s.id === state.active); }
+  // Each node keeps the UI context of its path; returning never deletes descendants.
+  function snapshot(s) { const {journey, ...context} = s; return clone(context); }
+  function ensureJourney(s) {
+    if (!s.journey?.nodes?.length) {
+      const node = {id:id(),parent:null,label:s.title,snapshot:snapshot(s)};
+      s.journey = {active:node.id,nodes:[node]};
+    }
+    return s.journey;
+  }
+  function rememberNode(s) {
+    const journey=ensureJourney(s);
+    journey.nodes.find(n=>n.id===journey.active).snapshot=snapshot(s);
+  }
+  function addNode(s,label) {
+    if(!s.journey){ensureJourney(s);return;}
+    const node={id:id(),parent:s.journey.active,label:label.slice(0,100),snapshot:snapshot(s)};
+    s.journey.nodes.push(node);s.journey.active=node.id;
+  }
+  function visitNode(nodeId) {
+    const s=current();if(!s)return;
+    const journey=ensureJourney(s),node=journey.nodes.find(n=>n.id===nodeId);if(!node)return;
+    persistInput();rememberNode(s);
+    Object.keys(s).filter(k=>k!=='journey').forEach(k=>delete s[k]);
+    Object.assign(s,clone(node.snapshot));journey.active=node.id;
+    chosenTask=null;dismissed='';promptUndo=null;input.value=s.inputDraft||'';
+    $('#task-choice').hidden=true;
+    notice('Retomaste este paso. Al continuar crearás un camino desde aquí; las otras ramas se conservan.');
+    afterAction(false);sizeInput();
+    $('#conversation').scrollIntoView({block:'start'});
+  }
+  function renderMap() {
+    const s=current();$('#knowledge-map').hidden=!s;if(!s)return;
+    const journey=ensureJourney(s),active=journey.nodes.find(n=>n.id===journey.active);
+    const path=new Set();let ancestor=active;
+    const lookup=new Map(journey.nodes.map(n=>[n.id,n]));
+    while(ancestor){path.add(ancestor.id);ancestor=lookup.get(ancestor.parent);}
+    const children=new Map();
+    journey.nodes.forEach(n=>{if(!children.has(n.parent))children.set(n.parent,[]);children.get(n.parent).push(n);});
+    const rows=[],pending=[{node:journey.nodes[0],depth:0}];
+    while(pending.length){const entry=pending.pop();rows.push(entry);const next=children.get(entry.node.id)||[];for(let i=next.length-1;i>=0;i--)pending.push({node:next[i],depth:entry.depth+1});}
+    const positions=new Map(rows.map(({node,depth},row)=>[node.id,{x:18+depth*24,y:row*72+30}]));
+    const width=Math.max(264,...rows.map(({depth})=>depth*24+240)),height=rows.length*72;
+    const lines=rows.filter(({node})=>node.parent).map(({node})=>{const from=positions.get(node.parent),to=positions.get(node.id);return `<path class="${path.has(node.id)?'on-path':''}" d="M${from.x} ${from.y} V${to.y} H${to.x}"/>`;}).join('');
+    $('#idea-tree').innerHTML=`<div class="tree-canvas" style="width:${width}px;height:${height}px"><svg aria-hidden="true" width="${width}" height="${height}">${lines}</svg>${rows.map(({node},i)=>{const pos=positions.get(node.id),selected=node.id===active.id;return `<button class="idea-node ${path.has(node.id)?'on-path':''}" style="left:${pos.x-8}px;top:${pos.y-24}px" data-action="visit-node" data-node="${esc(node.id)}" ${selected?'aria-current="true"':''} title="${esc(node.label)}"><span class="node-dot" aria-hidden="true"></span><span class="node-copy"><small>${selected?'Estás aquí':node.parent?'Paso '+(i+1):'Punto de partida'}</small><span>${esc(node.label)}</span></span></button>`;}).join('')}</div>`;
+    const forks=journey.nodes.filter(n=>(children.get(n.id)||[]).length>1).length;
+    $('#map-count').textContent=`${journey.nodes.length} ${journey.nodes.length===1?'nodo':'nodos'} · ${forks} ${forks===1?'bifurcación':'bifurcaciones'}`;
+    const tree=$('#idea-tree'),position=positions.get(active.id);
+    if(position.y<tree.scrollTop||position.y+30>tree.scrollTop+tree.clientHeight)tree.scrollTop=Math.max(0,position.y-tree.clientHeight/2);
+    tree.scrollLeft=Math.max(0,position.x-tree.clientWidth+80);
+    $('#previous-node').disabled=!active.parent;
+    $('#current-node-label').textContent=active.parent?'Continúa o explora otra posibilidad':'Tu punto de partida';
+  }
   function warnStorage() { const el = $('#storage-status'); el.hidden = false; el.textContent = 'El navegador no permite guardar esta práctica. Puedes continuar y descargar tus notas desde Mi aprendizaje.'; }
   function load() {
     try {
@@ -141,7 +193,7 @@
       $('#stage-position').textContent = stages.length ? `Etapa ${s.stage + 1} de ${stages.length} · ${stages[s.stage]}` : '';
       $('#stagebar').innerHTML = stages.map((title,i)=>`<button class="stage" data-action="stage" data-stage="${i}" ${i===s.stage?'aria-current="step"':''}>${title}<small>${i===s.stage?'Actual · ':''}${s.stageEvidence.includes(i)?'Aporte guardado':'Sin aporte aún'}</small></button>`).join('');
     }
-    renderMessages(); renderAssist(); save();
+    renderMessages(); renderAssist(); renderMap(); save();
   }
   function renderAssist() {
     const text = input.value, s=current();
@@ -157,7 +209,7 @@
   function persistInput() { const s=current(); if(s){s.inputDraft=input.value;save();} }
   function sizeInput() { input.style.height='auto';input.style.height=Math.min(input.scrollHeight,220)+'px'; }
   function setInput(text) { input.value=text; sizeInput(); renderAssist(); persistInput();input.focus(); }
-  function afterAction(scroll=true) { render(); if(scroll) window.scrollTo({top:document.documentElement.scrollHeight,behavior:'instant'}); input.focus({preventScroll:true}); }
+  function afterAction(scroll=true,label='') { if(label&&current())addNode(current(),label);render(); if(scroll) window.scrollTo({top:document.documentElement.scrollHeight,behavior:'instant'}); input.focus({preventScroll:true}); }
   function startIntro(s,text) {
     if(s.task==='general') { message(s,'choice','¿Quieres aprender expresiones para un correo o comprender una palabra en contexto? Puedes elegir o contarme más; tu mensaje ya está guardado.'); return; }
     if(s.task==='email') {
@@ -237,6 +289,7 @@
   function send() {
     const text=input.value.trim();if(!text)return;
     let s=current();const inferred=detect(text), task=chosenTask || (inferred==='ambiguous'?'general':inferred);
+    if(s){s.inputDraft='';rememberNode(s);}
     if(!s) {s=session(task,text);message(s,'user',text);startIntro(s,text);}
     else {
       message(s,'user',text);
@@ -254,7 +307,7 @@
       else if(s.task==='vocab' && Object.keys(D.words).some(w=>new RegExp(`\\b${w}\\b`,'i').test(text))){startIntro(s,text);}
       else {evidence(s,'Nota o pregunta por revisar',text);message(s,'text','Guardé tu aporte para retomarlo. Puedes elegir el apoyo que necesitas; las respuestas de esta demo están preparadas para ejemplos concretos.',{start:s.task!=='general'});if(s.task==='general')message(s,'choice','¿Con qué actividad se relaciona tu idea?');}
     }
-    chosenTask=null;dismissed='';promptUndo=null;s.inputDraft='';input.value='';sizeInput();notice('');s.closed=false;afterAction();
+    chosenTask=null;dismissed='';promptUndo=null;s.inputDraft='';input.value='';sizeInput();notice('');s.closed=false;afterAction(true,text);
   }
   function newChat() { persistInput();state.active=null;chosenTask=null;dismissed='';promptUndo=null;input.value='';$('#task-choice').hidden=true;$('#learning-plan').open=false;notice('');render();sizeInput();input.focus(); }
   function openDialog(title,html,type) {
@@ -297,7 +350,11 @@
   function exportNotes() {const s=current();if(!s)return;const text=`Lingua IA · ${D.tasks[s.task]}\n${s.title}\nActividad registrada; no acredita dominio. Respuestas de ejemplo.\n\n`+s.evidence.map(e=>`${e.kind}${e.topic&&D.emailLessons[e.topic]?' · '+D.emailLessons[e.topic].label:''} · ${e.date}\n${e.text}`).join('\n\n')+`\n\nPalabras guardadas: ${s.words.join(', ')||'ninguna'}\n\nVersiones\n`+s.versions.map(v=>`${v.label}\n${v.text}`).join('\n\n');const url=URL.createObjectURL(new Blob([text],{type:'text/plain;charset=utf-8'}));const a=document.createElement('a');a.href=url;a.download='lingua-mis-notas.txt';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);}
   function handle(action,el) {
     let s=current();
+    if(s)rememberNode(s);
     switch(action){
+      case 'visit-node':visitNode(el.dataset.node);return;
+      case 'previous-node':if(s)visitNode(ensureJourney(s).nodes.find(n=>n.id===s.journey.active).parent);return;
+      case 'new-branch':if(!s)return;persistInput();rememberNode(s);addNode(s,'Nueva exploración');notice('Nueva rama abierta. Escribe otra pregunta o elige una sugerencia del chat.');afterAction(false);return;
       case 'send':send();return;
       case 'new':if($('#workspace-dialog').open)closeDialog();newChat();return;
       case 'history':history();return;
@@ -335,7 +392,7 @@
           if(s.draft!==m.applied){notice('Hay cambios posteriores. Recupera una versión para no perderlos.');versions();return;}
           s.draft=m.previous;s.versions.push({id:id(),label:'Decisión deshecha',text:s.draft,date:new Date().toISOString()});
         }m.status='pending';notice('Decisión deshecha; las versiones anteriores siguen disponibles.');break;}
-      case 'restore':{if(!s)return;const v=s.versions.find(v=>v.id===el.dataset.id);if(!v)return;s.draft=v.text;s.versions.push({id:id(),label:'Recuperada de '+v.label,text:v.text,date:new Date().toISOString()});s.messages.filter(m=>m.kind==='correction').forEach(m=>m.status='outdated');renderMessages();save();versions();notice('Versión recuperada. Las anteriores se conservan.');return;}
+      case 'restore':{if(!s)return;const v=s.versions.find(v=>v.id===el.dataset.id);if(!v)return;s.draft=v.text;s.versions.push({id:id(),label:'Recuperada de '+v.label,text:v.text,date:new Date().toISOString()});s.messages.filter(m=>m.kind==='correction').forEach(m=>m.status='outdated');addNode(s,'Recuperar versión del correo');renderMessages();renderMap();save();versions();notice('Versión recuperada. Las anteriores se conservan.');return;}
       case 'justify':case 'vocab-explain':if(!s)return;if(s.recall)s.helpUsed=true;s.recall=false;s.stage=action==='vocab-explain'?1:Number(el.dataset.stage??s.stage);s.pending={type:'justify',label:action==='justify'?'Tu explicación del cambio o del tono':'Tu explicación del significado y del contexto'};message(s,'text',action==='justify'?'¿Qué efecto tiene la expresión que elegiste en el significado o en el tono? Puedes mantener tu frase si encaja con tu intención.':'Explica con tus palabras qué acepción encaja y qué pista de la oración permite descartar la otra. Puedes añadir un patrón de uso que quieras recordar.');break;
       case 'reading':if(!s)return;s.task='vocab';s.stage=0;s.pending=null;s.recall=false;message(s,'reading');break;
       case 'pick-word':if(!s)return;s.word=el.dataset.word;s.context=D.words[s.word].context;clue(s);break;
@@ -349,7 +406,7 @@
       case 'reflection':if(!s)return;s.pending={type:'reflection',label:'Una duda o una idea para tu próxima práctica'};message(s,'text','¿Qué quieres comprobar o intentar la próxima vez? Lo guardaremos junto a esta práctica.');break;
       default:return;
     }
-    afterAction();
+    afterAction(true,el.textContent.trim());
   }
   document.addEventListener('click',e=>{const el=e.target.closest('[data-action]');if(el&&!el.disabled)handle(el.dataset.action,el);});
   input.addEventListener('input',()=>{dismissed='';notice('');sizeInput();renderAssist();persistInput();});
@@ -357,6 +414,7 @@
   $('#workspace-dialog').addEventListener('close',()=>{panel='';$('[data-action="history"]').setAttribute('aria-expanded','false');});
   $('#workspace-dialog').addEventListener('click',e=>{if(e.target===$('#workspace-dialog')){const r=e.target.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)closeDialog();}});
   document.querySelectorAll('[data-icon]').forEach(el=>{el.innerHTML=Icons[el.dataset.icon]();});
+  $('#map-panel').open=window.matchMedia('(min-width:1100px)').matches;
   load();state.active=null;render();
   // API de inspección del prototipo usada por las pruebas del navegador.
   window.Lingua={getState:()=>clone(state),detect,suggest,reset(){state={version:1,sessions:[],active:null};try{localStorage.removeItem(KEY);}catch(_){}newChat();},send,openDemo:demo};
